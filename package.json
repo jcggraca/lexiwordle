@@ -1,0 +1,38 @@
+{
+  "name": "lexiwordle",
+  "version": "0.1.0",
+  "description": "",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env dist/server/node.js",
+    "serve": "vite preview",
+    "test": "vitest",
+    "lint": "oxlint src"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@solidjs/diagnostics": "^2.0.5",
+    "@solidjs/start-devtools": "^1.0.1",
+    "@solidjs/testing-library": "^1.0.0-rc.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@types/node": "^26.6.12",
+    "eslint-plugin-solid": "~0.20.1",
+    "filesystem-routing": "0.5.0",
+    "jsdom": "^31.3.0",
+    "oxlint": "~1.98.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@remix-run/cookie": "^1.0.4",
+    "@solidjs/meta": "^2.0.0",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5",
+    "valibot": "^1.6.0"
+  }
+}
