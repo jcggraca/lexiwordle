@@ -1,13 +1,12 @@
 import { For } from "solid-js";
 import type { Lang, Mark } from "../game/logic";
+import BackspaceIcon from "./BackspaceIcon";
 
 const ROWS = [
   ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
   ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
   ["Enter", "z", "x", "c", "v", "b", "n", "m", "Backspace"],
 ];
-
-const LABELS: Record<string, string> = { Enter: "Enter", Backspace: "⌫" };
 
 export default function Keyboard(props: {
   marks: Record<Lang, Record<string, Mark>>;
@@ -39,7 +38,7 @@ export default function Keyboard(props: {
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => props.onKey(key)}
                 >
-                  {LABELS[key] ?? key}
+                  {key === "Backspace" ? <BackspaceIcon /> : key}
                 </button>
               )}
             </For>

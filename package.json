@@ -1,6 +1,6 @@
 {
   "name": "lexiwordle",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "",
   "type": "module",
   "scripts": {
@@ -23,7 +23,7 @@
     "filesystem-routing": "0.5.0",
     "jsdom": "^31.3.0",
     "oxlint": "~1.98.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
