@@ -1,8 +1,7 @@
-import { fileURLToPath } from "node:url";
-import { fileRoutes } from "filesystem-routing/vite";
-import { defineConfig } from "vitest/config";
-import solid from "@solidjs/vite-plugin";
-import { nitro } from "nitro/vite";
+import { fileURLToPath } from 'node:url';
+import { fileRoutes } from 'filesystem-routing/vite';
+import { defineConfig } from 'vitest/config';
+import solid from '@solidjs/vite-plugin';
 
 export default defineConfig({
   // Turnkey streaming SSR: no index.html and no entry files — the plugin
@@ -12,7 +11,7 @@ export default defineConfig({
   plugins: [
     solid({
       start: {
-        middleware: "./src/middleware.ts",
+        middleware: './src/middleware.ts',
         // Emit dist/server/node.js: a ready-to-run Node server (static
         // assets + the handler). Other platforms import dist/server/server.js.
         nodeServer: true,
@@ -26,23 +25,21 @@ export default defineConfig({
       diagnostics: true,
       // The serverSetup module runs in the handler graph before any dispatch:
       // it registers the router's single-flight collector.
-      serverFunctions: { serverSetup: "./src/server-config.ts" },
+      serverFunctions: { serverSetup: './src/server-config.ts' },
       // `extensions` makes @solidjs/vite-plugin also compile the `?pick=` route
       // modules the fileRoutes plugin emits (their ids end in a query string).
-      extensions: [".jsx", ".tsx"],
+      extensions: ['.jsx', '.tsx'],
     }),
     // `httpMethods` also scans route modules for GET/POST/... exports (API
     // routes); handler modules never enter the client bundle.
     fileRoutes({ httpMethods: true, types: true }),
-    nitro(),
   ],
-  nitro: { preset: "vercel" },
   server: {
     port: 3000,
   },
   test: {
     globals: false,
-    setupFiles: ["./vitest-setup.ts"],
+    setupFiles: ['./vitest-setup.ts'],
     // Two projects because they need different halves of the framework:
     // component tests run in a DOM against the browser build, server-runtime
     // tests (the session suite) run in node against the real server build.
@@ -50,26 +47,26 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: "client",
-          environment: "jsdom",
-          include: ["src/**/*.test.tsx"],
+          name: 'client',
+          environment: 'jsdom',
+          include: ['src/**/*.test.tsx'],
         },
       },
       {
         extends: true,
         test: {
-          name: "server",
+          name: 'server',
           // environment:'node' projects get the server posture from the
           // plugin automatically (server conditions, framework inlined).
-          environment: "node",
-          include: ["src/server/**/*.test.ts"],
+          environment: 'node',
+          include: ['src/server/**/*.test.ts'],
           alias: [
             // Tests run outside the turnkey server: the plugin's env module
             // is stubbed with the same contract (live process.env reads).
             {
-              find: "virtual:solid-env/server",
+              find: 'virtual:solid-env/server',
               replacement: fileURLToPath(
-                new URL("./vitest-env-server-stub.ts", import.meta.url),
+                new URL('./vitest-env-server-stub.ts', import.meta.url),
               ),
             },
           ],
@@ -78,7 +75,7 @@ export default defineConfig({
     ],
   },
   build: {
-    target: "esnext",
+    target: 'esnext',
     assetsInlineLimit: 0,
   },
 });
