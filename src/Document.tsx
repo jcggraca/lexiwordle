@@ -13,6 +13,11 @@ export default function Document(props: ParentProps) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
+        <script
+          defer
+          src="https://umami.jgraca.xyz/script.js"
+          data-website-id="98d7cd81-8561-4b32-99f5-6156f43f46c5"
+        />
         <title>Lexiwordle</title>
         <meta
           name="description"
