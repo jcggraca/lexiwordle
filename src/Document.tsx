@@ -23,7 +23,11 @@ export default function Document(props: ParentProps) {
         <title>Lexiwordle</title>
         <meta
           name="description"
-          content="Um jogo diário de palavras: cada tentativa vale num quadro em português e noutro em inglês."
+          content={
+            dutch
+              ? "Een dagelijks woordspel: elke poging telt op een Nederlands en een Engels bord."
+              : "Um jogo diário de palavras: cada tentativa vale num quadro em português e noutro em inglês."
+          }
         />
         <HydrationScript />
       </head>
