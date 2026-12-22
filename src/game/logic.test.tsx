@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { dictionaries } from "./dictionaries";
 import * as en from "./words/en";
+import * as nl from "./words/nl";
 import * as pt from "./words/pt";
 import { createDictionary, letterMarks, normalize, score } from "./logic";
 
@@ -78,6 +79,7 @@ describe("dictionaries", () => {
   test.each([
     ["pt", pt],
     ["en", en],
+    ["nl", nl],
   ])("%s answers are five letters and in the valid list", (_, words) => {
     const valid = new Set(words.valid.split(" "));
     const missing = words.answers
@@ -89,6 +91,7 @@ describe("dictionaries", () => {
   test.each([
     ["pt", pt],
     ["en", en],
+    ["nl", nl],
   ])("no two %s answers differ only by accents", (_, words) => {
     const keys = words.answers.split(" ").map(normalize);
     const repeated = keys.filter((k, i) => keys.indexOf(k) !== i);

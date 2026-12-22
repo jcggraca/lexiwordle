@@ -2,10 +2,9 @@ import { Repeat, Show } from "solid-js";
 import { answerDisplay, type Board } from "../game/createGame";
 import { MAX_GUESSES, WORD_LENGTH } from "../game/logic";
 
-const NAMES = { pt: "Português", en: "Inglês" } as const;
-
 export default function BoardView(props: {
   board: Board;
+  name: string;
   current: string;
   shaking: boolean;
 }) {
@@ -21,10 +20,10 @@ export default function BoardView(props: {
   return (
     <section
       class={["board", `board-${props.board.lang}`, props.board.status]}
-      aria-label={NAMES[props.board.lang]}
+      aria-label={props.name}
     >
       <header class="board-head">
-        <span class="lang-name">{NAMES[props.board.lang]}</span>
+        <span class="lang-name">{props.name}</span>
         <span class="board-state">
           <Show
             when={props.board.status !== "playing"}

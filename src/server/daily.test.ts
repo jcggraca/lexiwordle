@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -22,6 +23,7 @@ describe("daily words in SQLite", () => {
     const first = store.get(350);
     expect(dictionaries.pt.answers).toContain(first.pt);
     expect(dictionaries.en.answers).toContain(first.en);
+    expect(dictionaries.nl.answers).toContain(first.nl);
     expect(store.get(350)).toEqual(first);
   });
 
@@ -43,5 +45,29 @@ describe("daily words in SQLite", () => {
     const days = Array.from({ length: 200 }, (_, d) => store.get(d));
     expect(new Set(days.map((w) => w.pt)).size).toBe(200);
     expect(new Set(days.map((w) => w.en)).size).toBe(200);
+    expect(new Set(days.map((w) => w.nl)).size).toBe(200);
+  });
+
+  test("a database from before Dutch keeps its days and gains Dutch words", () => {
+    const dir = mkdtempSync(join(tmpdir(), "lexiwordle-"));
+    try {
+      const path = join(dir, "old.db");
+      const old = new DatabaseSync(path);
+      old.exec(`
+        CREATE TABLE daily_words (
+          day INTEGER PRIMARY KEY, pt TEXT NOT NULL, en TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        INSERT INTO daily_words (day, pt, en) VALUES (5, 'praça', 'house');
+      `);
+      old.close();
+      const store = open(path);
+      const words = store.get(5);
+      expect(words).toMatchObject({ pt: "praça", en: "house" });
+      expect(dictionaries.nl.answers).toContain(words.nl);
+      expect(store.get(5)).toEqual(words);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

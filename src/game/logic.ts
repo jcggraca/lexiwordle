@@ -1,10 +1,22 @@
-export type Lang = "pt" | "en";
+export type Lang = "pt" | "en" | "nl";
 export type Mark = "correct" | "present" | "absent";
 export type Status = "playing" | "won" | "lost";
 
 export const WORD_LENGTH = 5;
 export const MAX_GUESSES = 7;
-export const LANGS: readonly Lang[] = ["pt", "en"];
+export const LANGS: readonly Lang[] = ["pt", "en", "nl"];
+
+export type Pair = "pt-en" | "nl-en";
+export const PAIRS: Record<Pair, readonly [Lang, Lang]> = {
+  "pt-en": ["pt", "en"],
+  "nl-en": ["nl", "en"],
+};
+export const isPair = (value: unknown): value is Pair =>
+  typeof value === "string" && Object.hasOwn(PAIRS, value);
+
+export const pairPath = (pair: Pair) => `/${PAIRS[pair][0]}`;
+export const pairFromSegment = (segment: string): Pair | undefined =>
+  (Object.keys(PAIRS) as Pair[]).find((pair) => PAIRS[pair][0] === segment);
 
 export function normalize(word: string): string {
   return word
