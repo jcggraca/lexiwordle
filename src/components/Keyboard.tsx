@@ -9,18 +9,22 @@ const ROWS = [
 ];
 
 export default function Keyboard(props: {
-  marks: Record<Lang, Record<string, Mark>>;
+  langs: readonly Lang[];
+  names: Record<Lang, string>;
+  marks: Record<string, Mark>[];
+  label: string;
+  backspace: string;
   onKey: (key: string) => void;
 }) {
   return (
-    <div class="keyboard" role="group" aria-label="Teclado">
+    <div class="keyboard" role="group" aria-label={props.label}>
       <div class="key-legend" aria-hidden="true">
-        <span class="pt">
+        <span class={["left", props.langs[0]]}>
           <i />
-          Português
+          {props.names[props.langs[0]]}
         </span>
-        <span class="en">
-          Inglês
+        <span class={["right", props.langs[1]]}>
+          {props.names[props.langs[1]]}
           <i />
         </span>
       </div>
@@ -32,9 +36,9 @@ export default function Keyboard(props: {
                 <button
                   type="button"
                   class={["key", { wide: key.length > 1 }]}
-                  data-pt={props.marks.pt[key]}
-                  data-en={props.marks.en[key]}
-                  aria-label={key === "Backspace" ? "Apagar" : key}
+                  data-left={props.marks[0]?.[key]}
+                  data-right={props.marks[1]?.[key]}
+                  aria-label={key === "Backspace" ? props.backspace : key}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => props.onKey(key)}
                 >

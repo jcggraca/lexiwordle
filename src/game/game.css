@@ -3,6 +3,8 @@
   --color-pt-ink: var(--color-ink);
   --color-en: var(--color-accent-2);
   --color-en-ink: var(--color-card);
+  --color-nl: oklch(73% 0.17 52);
+  --color-nl-ink: var(--color-ink);
   --color-hit: var(--color-mint);
   --color-hit-edge: oklch(66% 0.13 154);
   --color-near: var(--color-accent);
@@ -44,6 +46,12 @@ main.game {
   line-height: 1;
 }
 
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
 .modes {
   display: flex;
   gap: var(--space-3xs);
@@ -52,7 +60,9 @@ main.game {
   background: var(--color-paper-3);
 }
 
-.modes button {
+.modes :is(button, a) {
+  display: inline-flex;
+  align-items: center;
   min-height: 36px;
   padding: 0 var(--space-md);
   border: 0;
@@ -61,22 +71,23 @@ main.game {
   color: var(--color-ink-2);
   font-size: var(--text-sm);
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--dur-micro) var(--ease-snap),
     color var(--dur-micro) var(--ease-snap);
 }
 
-.modes button:hover {
+.modes :is(button, a):hover {
   background: var(--color-paper-2);
   color: var(--color-ink);
 }
 
-.modes button:active {
+.modes :is(button, a):active {
   background: var(--color-card);
 }
 
-.modes button.on {
+.modes :is(button, a).on {
   background: var(--color-ink);
   color: var(--color-paper);
 }
@@ -105,7 +116,6 @@ main.game {
   border-radius: var(--radius-card);
   background: var(--grain), var(--fibre), var(--color-card);
   filter: var(--shadow-paper);
-  transition: opacity var(--dur-short) var(--ease-snap);
 }
 
 .board-en {
@@ -113,7 +123,17 @@ main.game {
   --accent-ink: var(--color-en-ink);
 }
 
-.board.lost {
+.board-nl {
+  --accent: var(--color-nl);
+  --accent-ink: var(--color-nl-ink);
+}
+
+/* A lost board fades its tiles; the language label keeps full colour. */
+.board .grid {
+  transition: opacity var(--dur-short) var(--ease-snap);
+}
+
+.board.lost .grid {
   opacity: 0.72;
 }
 
@@ -214,7 +234,6 @@ main.game {
   box-shadow: 0 var(--tile-edge) 0 0 var(--color-near-edge);
 }
 
-/* A miss stays down: pressed flat into the sheet. */
 .tile.absent {
   background: var(--grain), var(--color-miss);
   box-shadow: var(--shadow-well-deep);
@@ -284,12 +303,22 @@ main.game {
   box-shadow: inset 0 0 0 1px var(--color-rule);
 }
 
-.key-legend .pt i {
-  --half-l: var(--color-pt);
+.key-legend .pt {
+  --lang-color: var(--color-pt);
+}
+.key-legend .en {
+  --lang-color: var(--color-en);
+}
+.key-legend .nl {
+  --lang-color: var(--color-nl);
 }
 
-.key-legend .en i {
-  --half-r: var(--color-en);
+.key-legend .left i {
+  --half-l: var(--lang-color);
+}
+
+.key-legend .right i {
+  --half-r: var(--lang-color);
 }
 
 .key-row {
@@ -299,8 +328,8 @@ main.game {
 }
 
 .key {
-  --pt-bg: var(--color-card);
-  --en-bg: var(--color-card);
+  --l-bg: var(--color-card);
+  --r-bg: var(--color-card);
   --edge: var(--key-edge);
   flex: 1;
   max-width: 3rem;
@@ -309,7 +338,7 @@ main.game {
   border: 0;
   border-radius: calc(var(--radius-stock) * 0.75);
   background:
-    var(--grain), linear-gradient(90deg, var(--pt-bg) 50%, var(--en-bg) 50%);
+    var(--grain), linear-gradient(90deg, var(--l-bg) 50%, var(--r-bg) 50%);
   box-shadow:
     inset 0 0 0 1px var(--color-rule),
     0 var(--edge) 0 0 var(--color-edge);
@@ -331,23 +360,23 @@ main.game {
   text-transform: none;
 }
 
-.key[data-pt="correct"] {
-  --pt-bg: var(--color-hit);
+.key[data-left="correct"] {
+  --l-bg: var(--color-hit);
 }
-.key[data-pt="present"] {
-  --pt-bg: var(--color-near);
+.key[data-left="present"] {
+  --l-bg: var(--color-near);
 }
-.key[data-pt="absent"] {
-  --pt-bg: var(--color-miss);
+.key[data-left="absent"] {
+  --l-bg: var(--color-miss);
 }
-.key[data-en="correct"] {
-  --en-bg: var(--color-hit);
+.key[data-right="correct"] {
+  --r-bg: var(--color-hit);
 }
-.key[data-en="present"] {
-  --en-bg: var(--color-near);
+.key[data-right="present"] {
+  --r-bg: var(--color-near);
 }
-.key[data-en="absent"] {
-  --en-bg: var(--color-miss);
+.key[data-right="absent"] {
+  --r-bg: var(--color-miss);
 }
 
 .key:hover {
@@ -360,13 +389,11 @@ main.game {
   translate: 0 calc(var(--key-edge) - 1px);
 }
 
-.key[data-pt="absent"][data-en="absent"] {
+.key[data-left="absent"][data-right="absent"] {
   --edge: 1px;
   translate: 0 calc(var(--key-edge) - 1px);
   color: var(--color-miss-ink);
 }
-
-/* Summary */
 
 .summary {
   display: flex;
@@ -418,6 +445,9 @@ main.game {
 
 .primary {
   --edge: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 52px;
   padding: 0 var(--space-xl);
   border: 0;
@@ -433,6 +463,10 @@ main.game {
     box-shadow var(--dur-micro) var(--ease-spring);
 }
 
+a.primary {
+  text-decoration: none;
+}
+
 .primary:hover {
   --edge: 7px;
   translate: 0 -2px;
@@ -441,6 +475,29 @@ main.game {
 .primary:active {
   --edge: 1px;
   translate: 0 4px;
+}
+
+.not-found {
+  justify-content: center;
+  text-align: center;
+}
+
+.not-found h1 {
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
+
+.lang-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-sm) 0 0;
+  list-style: none;
+}
+
+.lang-list .primary {
+  width: 100%;
 }
 
 @keyframes flip {

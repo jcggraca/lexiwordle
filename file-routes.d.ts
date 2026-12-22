@@ -41,10 +41,10 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
     },
     {
-      path: "/";
+      path: "/:lang?";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
-      $$route?: undefined;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[[lang]]"), Extract<"default", keyof typeof import("./src/routes/[[lang]]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[[lang]]"), Extract<"route", keyof typeof import("./src/routes/[[lang]]")>>>;
     }
   ];
   export default routes;
@@ -52,19 +52,19 @@ declare module "virtual:file-routes" {
   /** The page entries, nested by path with grouping segments stripped. */
   export const pageRoutes: readonly [
     {
-      path: "/";
-      id: "/";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
-      $$route?: undefined;
-      children?: undefined;
-    },
-    {
       path: "/*404";
       id: "/*404";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/:lang?";
+      id: "/:lang?";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[[lang]]"), Extract<"default", keyof typeof import("./src/routes/[[lang]]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[[lang]]"), Extract<"route", keyof typeof import("./src/routes/[[lang]]")>>>;
       children?: undefined;
     }
   ];

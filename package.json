@@ -1,7 +1,25 @@
 {
   "name": "lexiwordle",
-  "version": "0.1.1",
-  "description": "",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A daily word game where every guess counts on two boards at once: Portuguese and English, or Dutch and English.",
+  "keywords": [
+    "wordle",
+    "word-game",
+    "daily-game",
+    "portuguese",
+    "dutch",
+    "english",
+    "bilingual",
+    "solidjs"
+  ],
+  "homepage": "https://github.com/jcggraca/lexiwordle#readme",
+  "bugs": "https://github.com/jcggraca/lexiwordle/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jcggraca/lexiwordle.git"
+  },
+  "author": "João Graça",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +31,7 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@solidjs/diagnostics": "^2.0.5",
+    "@solidjs/diagnostics": "^2.0.6",
     "@solidjs/start-devtools": "^1.0.1",
     "@solidjs/testing-library": "^1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.1",
@@ -22,17 +40,17 @@
     "eslint-plugin-solid": "~0.20.1",
     "filesystem-routing": "0.5.0",
     "jsdom": "^31.3.0",
-    "oxlint": "~1.98.0",
+    "oxlint": "~1.99.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
   "dependencies": {
     "@remix-run/cookie": "^1.0.4",
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "^2.0.1",
-    "@solidjs/web": "^2.0.5",
-    "solid-js": "^2.0.5",
+    "@solidjs/web": "^2.0.6",
+    "solid-js": "^2.0.6",
     "valibot": "^1.6.0"
   }
 }

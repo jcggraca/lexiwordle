@@ -1,5 +1,5 @@
 import type { ParentProps } from "solid-js";
-import { HydrationScript } from "@solidjs/web";
+import { HydrationScript, getRequestEvent } from "@solidjs/web";
 
 // The document shell (the index.html replacement), picked up by the
 // src/Document.* convention; it must render the full <html> and ships no
@@ -7,8 +7,10 @@ import { HydrationScript } from "@solidjs/web";
 // client mode and activates under `ssr: true`. Delete this file to fall
 // back to the plugin's built-in shell.
 export default function Document(props: ParentProps) {
+  const request = getRequestEvent()?.request;
+  const dutch = request && /^\/nl\/?$/.test(new URL(request.url).pathname);
   return (
-    <html lang="pt-PT">
+    <html lang={dutch ? "nl" : "pt-PT"}>
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

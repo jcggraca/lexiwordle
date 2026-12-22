@@ -1,18 +1,21 @@
-import { createMemo, createSignal, createStore } from "solid-js";
+import { createEffect, createMemo, createSignal, createStore } from "solid-js";
 
 import { getDailyWords } from "../lib/daily";
 import { dictionaries } from "./dictionaries";
+import { stringsFor } from "./i18n";
 import {
-  LANGS,
   MAX_GUESSES,
+  PAIRS,
   WORD_LENGTH,
   dayNumber,
+  isPair,
   letterMarks,
   normalize,
   pick,
   score,
   type Lang,
   type Mark,
+  type Pair,
   type Status,
 } from "./logic";
 
@@ -33,14 +36,34 @@ export type Mode = "daily" | "practice";
 
 interface GameState {
   mode: Mode;
+  pair: Pair;
   day: number;
   current: string;
   guesses: string[];
   shaking: boolean;
-  boards: Record<Lang, Board>;
+  boards: Board[];
 }
 
-const storageKey = (day: number) => `lexiwordle:daily:${day}`;
+const storageKey = (pair: Pair, day: number) =>
+  pair === "pt-en"
+    ? `lexiwordle:daily:${day}`
+    : `lexiwordle:daily:${pair}:${day}`;
+const PAIR_KEY = "lexiwordle:pair";
+
+export function savedPair(): Pair {
+  try {
+    const saved = localStorage.getItem(PAIR_KEY);
+    return isPair(saved) ? saved : "pt-en";
+  } catch {
+    return "pt-en";
+  }
+}
+
+export function rememberPair(pair: Pair) {
+  try {
+    localStorage.setItem(PAIR_KEY, pair);
+  } catch {}
+}
 
 const emptyBoard = (lang: Lang): Board => ({
   lang,
@@ -77,29 +100,46 @@ function statusOf(
 export const answerDisplay = (board: Board) =>
   dictionaries[board.lang].lookup(board.answer) ?? board.answer;
 
-const isWord = (key: string) =>
-  LANGS.some((lang) => dictionaries[lang].lookup(key));
+const isWord = (pair: Pair, key: string) =>
+  PAIRS[pair].some((lang) => dictionaries[lang].lookup(key));
+
+const emptyBoards = (pair: Pair) => PAIRS[pair].map(emptyBoard);
 
 export type LoadDaily = (day: number) => Promise<Record<Lang, string>>;
 
-export function createGame(loadDaily: LoadDaily = getDailyWords) {
-  const [game, setGame] = createStore<GameState>({
-    mode: "daily",
-    day: -1,
-    current: "",
-    guesses: [],
-    shaking: false,
-    boards: { pt: emptyBoard("pt"), en: emptyBoard("en") },
-  });
+export function createGame(
+  pair: () => Pair,
+  loadDaily: LoadDaily = getDailyWords,
+) {
+  const [game, setGame] = createStore<GameState>(
+    (s) => {
+      const p = pair();
+      s.pair = p;
+      s.current = "";
+      s.guesses = [];
+      s.boards = emptyBoards(p);
+    },
+    {
+      mode: "daily",
+      pair: "pt-en",
+      day: -1,
+      current: "",
+      guesses: [],
+      shaking: false,
+      boards: emptyBoards("pt-en"),
+    },
+  );
   const [toast, setToast] = createSignal("");
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  let generation = 0;
+  let mode: Mode = "daily";
 
-  const keyMarks = createMemo(() => ({
-    pt: letterMarks(game.boards.pt.rows),
-    en: letterMarks(game.boards.en.rows),
-  }));
+  const t = createMemo(() => stringsFor(game.pair));
+  const keyMarks = createMemo(() =>
+    game.boards.map((board) => letterMarks(board.rows)),
+  );
   const finished = createMemo(() =>
-    LANGS.every((l) => game.boards[l].status !== "playing"),
+    game.boards.every((board) => board.status !== "playing"),
   );
 
   function say(message: string, ms = 1800) {
@@ -108,10 +148,10 @@ export function createGame(loadDaily: LoadDaily = getDailyWords) {
     toastTimer = setTimeout(() => setToast(""), ms);
   }
 
-  function loadSaved(day: number): string[] {
+  function loadSaved(pair: Pair, day: number): string[] {
     try {
       const saved: unknown = JSON.parse(
-        localStorage.getItem(storageKey(day)) ?? "[]",
+        localStorage.getItem(storageKey(pair, day)) ?? "[]",
       );
       return Array.isArray(saved)
         ? saved.filter((k) => typeof k === "string")
@@ -124,56 +164,70 @@ export function createGame(loadDaily: LoadDaily = getDailyWords) {
   function save(guesses: string[]) {
     if (game.mode !== "daily") return;
     try {
-      localStorage.setItem(storageKey(game.day), JSON.stringify(guesses));
+      localStorage.setItem(
+        storageKey(game.pair, game.day),
+        JSON.stringify(guesses),
+      );
     } catch {}
   }
 
   function begin(
-    mode: Mode,
+    nextMode: Mode,
+    pair: Pair,
     day: number,
-    answers: Record<Lang, string>,
+    answers: Partial<Record<Lang, string>>,
     guesses: string[],
   ) {
+    mode = nextMode;
     setGame((s) => {
-      s.mode = mode;
+      s.mode = nextMode;
+      s.pair = pair;
       s.day = day;
       s.current = "";
       s.guesses = guesses;
       s.shaking = false;
-      for (const lang of LANGS) {
-        const rows = boardRows(lang, answers[lang], guesses);
-        s.boards[lang].answer = answers[lang];
-        s.boards[lang].rows = rows;
-        s.boards[lang].status = statusOf(rows, answers[lang], guesses.length);
-      }
+      s.boards = PAIRS[pair].map((lang) => {
+        const answer = normalize(answers[lang] ?? "");
+        const rows = boardRows(lang, answer, guesses);
+        return {
+          lang,
+          answer,
+          rows,
+          status: statusOf(rows, answer, guesses.length),
+        };
+      });
     });
   }
 
-  async function startDaily() {
+  async function startDaily(p: Pair = pair()) {
+    const mine = ++generation;
     const day = dayNumber();
     let words: Record<Lang, string>;
     try {
       words = await loadDaily(day);
     } catch {
-      say("Servidor indisponível", 4000);
+      if (mine === generation) say(stringsFor(p).offline, 4000);
       return;
     }
-    const answers = { pt: normalize(words.pt), en: normalize(words.en) };
-    begin("daily", day, answers, loadSaved(day).slice(0, MAX_GUESSES));
+    if (mine !== generation) return;
+    begin("daily", p, day, words, loadSaved(p, day).slice(0, MAX_GUESSES));
   }
 
-  function startPractice() {
+  function startPractice(p: Pair = pair()) {
+    generation++;
     const seed = Math.floor(Math.random() * 2 ** 31);
-    const answer = (lang: Lang, salt: number) =>
-      normalize(pick(dictionaries[lang].answers, seed + salt));
-    begin(
-      "practice",
-      game.day,
-      { pt: answer("pt", 0), en: answer("en", 7919) },
-      [],
-    );
-    say("Novo jogo");
+    const answers: Partial<Record<Lang, string>> = {};
+    PAIRS[p].forEach((lang, i) => {
+      answers[lang] = pick(dictionaries[lang].answers, seed + i * 7919);
+    });
+    begin("practice", p, dayNumber(), answers, []);
+    say(stringsFor(p).newGame);
   }
+
+  createEffect(pair, (p) => {
+    if (mode === "practice") startPractice(p);
+    else void startDaily(p);
+  });
 
   function reject(message: string) {
     setGame((s) => {
@@ -189,37 +243,36 @@ export function createGame(loadDaily: LoadDaily = getDailyWords) {
 
   function submit() {
     const key = game.current;
-    if (key.length < WORD_LENGTH) return reject("Faltam letras");
-    if (!isWord(key)) return reject("Palavra desconhecida");
+    const text = t();
+    if (key.length < WORD_LENGTH) return reject(text.tooShort);
+    if (!isWord(game.pair, key)) return reject(text.unknown);
 
     const guesses = [...game.guesses, key];
-    const outcome = {} as Record<Lang, Status>;
+    const outcome: (Status | undefined)[] = [];
     setGame((s) => {
       s.guesses.push(key);
       s.current = "";
-      for (const lang of LANGS) {
-        const board = s.boards[lang];
-        if (board.status !== "playing") continue;
-        board.rows.push(scoreRow(lang, key, board.answer));
-        board.status = outcome[lang] = statusOf(
+      s.boards.forEach((board, i) => {
+        if (board.status !== "playing") return;
+        board.rows.push(scoreRow(board.lang, key, board.answer));
+        board.status = outcome[i] = statusOf(
           board.rows,
           board.answer,
           guesses.length,
         );
-      }
+      });
     });
     save(guesses);
 
-    if (outcome.pt === "won" && outcome.en === "won")
-      say("Duas de uma vez! · Both at once!");
-    else if (outcome.pt === "won") say("Português: acertou!");
-    else if (outcome.en === "won") say("Inglês: acertou!");
-    else if (outcome.pt === "lost" || outcome.en === "lost")
-      say("Perdeu", 2500);
+    const won = game.boards.filter((_, i) => outcome[i] === "won");
+    if (won.length === 2) say(text.both);
+    else if (won.length === 1)
+      say(`${text.names[won[0].lang]}: ${text.solved}`);
+    else if (outcome.includes("lost")) say(text.lost, 2500);
   }
 
   function press(key: string) {
-    if (!game.boards.pt.answer || finished()) return;
+    if (!game.boards[0].answer || finished()) return;
     if (key === "Enter") return submit();
     if (key === "Backspace") {
       setGame((s) => {
@@ -235,7 +288,16 @@ export function createGame(loadDaily: LoadDaily = getDailyWords) {
     }
   }
 
-  return { game, toast, keyMarks, finished, startDaily, startPractice, press };
+  return {
+    game,
+    t,
+    toast,
+    keyMarks,
+    finished,
+    startDaily,
+    startPractice,
+    press,
+  };
 }
 
 export type Game = ReturnType<typeof createGame>;
