@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lexiwordle"><title>Lexiwordle</title>
+<defs><clipPath id="a"><rect x="24" y="24" width="464" height="464" rx="104"/></clipPath><clipPath id="b"><rect x="24" y="24" width="464" height="424" rx="104"/></clipPath></defs>
+<g clip-path="url(#a)"><path fill="#45a96d" d="M0 0H512V512H0Z"/><path fill="#c9a000" d="M512 0V512H0Z"/></g>
+<g clip-path="url(#b)"><path fill="#70e093" d="M0 0H512V512H0Z"/><path fill="#f7d21a" d="M512 0V512H0Z"/></g>
+<path fill="#12161c" d="M231.56 90V308.46H360.47V382H220.74Q183.97 382 167.75 363.83Q151.53 345.66 151.53 314.95V90Z"/>
+</svg>
